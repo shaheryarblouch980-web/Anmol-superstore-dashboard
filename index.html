@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Anmol Superstore Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+ 
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; color: #222;
+           max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { color: #1f4e79; }
+
+    form { background: white; padding: 16px; border-radius: 10px;
+           margin-bottom: 16px; }
+    select { padding: 8px; margin-right: 8px; }
+    button { background: #1f6fb2; color: white; border: none;
+             padding: 9px 18px; border-radius: 6px; cursor: pointer; }
+
+    h3 { margin: 0; color: #666; }
+    div[style*="flex"] > div { background: white; flex: 1; min-width: 200px; }
+
+    canvas { background: white; border-radius: 10px; padding: 12px; }
+    #charts { margin: 0 auto; }
+
+    table { border-collapse: collapse; background: white; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 6px 10px; white-space: nowrap; }
+    th { background: #1f4e79; color: white; }
+</style>
+</head>
+<body>
+    <h1>Anmol Superstore Dashboard</h1>
+
+    <form method="post" action="/" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit">Upload</button>
+    </form>
+
+    <p>{{ message }}</p>
+
+    {% if stats %}
+    <form method="get" action="/">
+        <select name="region">
+            <option value="">All Regions</option>
+            {% for r in regions %}
+            <option value="{{ r }}" {% if r == region %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+            <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        {% for title, value in stats.items() %}
+        <div style="border: 1px solid #ccc; border-radius: 8px; padding: 16px;">
+            <h3>{{ title }}</h3>
+            <h2>{{ value }}</h2>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="charts" style="max-width: 900px;"></div>
+
+    {% if table %}
+    <h2>Data (pehli 50 rows)</h2>
+    <div style="overflow-x: auto;">{{ table | safe }}</div>
+    {% endif %}
+
+    <script>
+        const charts = {{ charts | tojson }};
+
+        charts.forEach(function (c) {
+            const title = document.createElement("h2");
+            title.textContent = c.title;
+            const canvas = document.createElement("canvas");
+            document.getElementById("charts").append(title, canvas);
+
+            new Chart(canvas, {
+                type: c.type,
+                data: {
+                    labels: c.labels,
+                    datasets: [{ label: c.title, data: c.values }]
+                }
+            });
+        });
+    </script>
+</body>
+</html>
